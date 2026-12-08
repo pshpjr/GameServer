@@ -26,7 +26,6 @@ namespace psh
         struct DbTask;
     public:
         DBThreadWrapper(jobQ& compAlert, LPCSTR IP, Port port, LPCSTR ID, LPCSTR PWD, LPCSTR Schema);
-
         ~DBThreadWrapper();
 
         void Execute(DbTask task);

@@ -62,3 +62,4 @@ bool DBManager.Post()
   - 지금 스레드 1개짜리 ThreadPool이랑 순서 보장 동일.
 - 등록 직후 LoginState = 1 끝나기 전에 끊기면 0, 1 순서 꼬여서 1로 남을 수 있음.
   - 유저 단위 직렬화 되면 해결될 문제. 지금은 strand 하나로 땜빵.
+

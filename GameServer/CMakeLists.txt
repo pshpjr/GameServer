@@ -33,20 +33,11 @@ add_executable(CMakeServer
         AttackData.cpp
         AttackData.cpp
         MonsterSpawner.cpp
-        MonsterSpawner.h
         MonsterAi.cpp
-        MonsterAi.h
-        Updatable.h
         MoveComponent.cpp
-        MoveComponent.h
-        IdTypes.h
         AiComponent.cpp
-        AiComponent.h
         ThreadPool.cpp
-        ThreadPool.h
         DatabaseManager.cpp
-        DatabaseManager.h
-        FieldData.h
 )
 
 target_include_directories(CMakeServer PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/Common)

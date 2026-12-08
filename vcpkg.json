@@ -5,6 +5,8 @@
     "cpptrace",
     "curl",
     "fmt",
+    "boost-asio",
+    "boost-mysql",
     "libiconv",
     "libmysql",
     "tomlplusplus",
