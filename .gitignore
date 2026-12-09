@@ -47,3 +47,7 @@ __pycache__/
 /deploy/servers/secrets.env
 /deploy/servers/.stage/
 /deploy/servers/images/
+
+# 로컬 MCP 설정과 일회성 실험 폴더
+/.mcp.json
+/scratch/wal-vs-mysql/
