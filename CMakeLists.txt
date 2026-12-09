@@ -23,6 +23,12 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
     set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
     set(CMAKE_CL_SHOWINCLUDES_PREFIX "Note: including file: ")
 endif()
+
+# 빌드 단계에서 VSLANG을 전달해 MSVC 메시지를 영어로 고정한다.
+if(MSVC)
+    set(CMAKE_C_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env VSLANG=1033)
+    set(CMAKE_CXX_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env VSLANG=1033)
+endif()
 # FetchContent 모듈 포함
 
 add_subdirectory(NetLib)
