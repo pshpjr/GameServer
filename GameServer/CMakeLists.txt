@@ -38,6 +38,8 @@ add_executable(CMakeServer
         AiComponent.cpp
         ThreadPool.cpp
         DatabaseManager.cpp
+        DbSession.cpp
+        DbSession.h
 )
 
 target_include_directories(CMakeServer PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/Common)

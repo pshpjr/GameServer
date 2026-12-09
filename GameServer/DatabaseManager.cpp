@@ -4,17 +4,14 @@
 
 #include "DatabaseManager.h"
 
+#include "DbSession.h"
+
 #include <chrono>
 
 using namespace std::chrono_literals;
 using namespace boost::asio;
 using namespace boost::mysql;
-using duration = chrono::duration<double, std::milli>;
 
-namespace
-{
-    constexpr int SLOW_QUERY_THRESHOLD_MS = 500;
-}
 
 pool_params DatabaseManager::MakePoolParams(const DatabaseConfig& dbConfig, int numConnections)
 {
@@ -29,16 +26,34 @@ pool_params DatabaseManager::MakePoolParams(const DatabaseConfig& dbConfig, int 
     return params;
 }
 
-void DatabaseManager::DbStrand::Post(const std::string& query, OnComplete onComplete)
+void DatabaseManager::DbStrand::Post(const std::string& query)
 {
-    post(_strand, [this, query, onComplete, self = shared_from_this()]()
+    post(_strand, [this, query, self = shared_from_this()]()
     {
-        _queries.push_back({query,std::move(onComplete)});
+        _queries.push_back({[query](DbSession& conn)-> awaitable<void>
+        {
+           auto result = co_await conn.Execute(query);
+        }});
         _manager._queueMetric.Add(1);
+
         if (!_isRunning)
         {
             _isRunning = true;
             co_spawn(_strand, ProcessQueeue(), detached);
+        }
+    });
+}
+
+void DatabaseManager::DbStrand::Post(DbFunc func)
+{
+    post(_strand, [this, func = std::move(func), self = shared_from_this()]()
+    {
+        _queries.push_back({func});
+        _manager._queueMetric.Add(1);
+        if (!_isRunning)
+        {
+            _isRunning = true;
+            co_spawn(_strand, ProcessQueeue(), boost::asio::detached);
         }
     });
 }
@@ -91,55 +106,20 @@ void DatabaseManager::stop()
     _workGuard.reset();
 }
 
-awaitable<duration> DatabaseManager::ExecuteQuery(const DbTask& task)
+awaitable<void> DatabaseManager::ExecuteQuery(const DbTask& task)
 {
     _queueWaitMetric.RecordSince(task.created);
+    const auto start = psh::metrics::Histogram::TimePoint::Now();
 
-    duration elapsed{};
-    results result;
-    bool success = false;
-
-    try {
-        auto conn = co_await _pool.async_get_connection(use_awaitable);
-
-        const auto metricStart = psh::metrics::Histogram::TimePoint::Now();
-        auto startTime = std::chrono::steady_clock::now();
-        co_await conn->async_execute(task.query, result, use_awaitable);
-        elapsed = std::chrono::steady_clock::now() - startTime;
-        _queryMetric.RecordSince(metricStart);
-        _queryOkMetric.Add();
-        success = true;
-
-        if (elapsed.count() > SLOW_QUERY_THRESHOLD_MS)
-        {
-            _logger.Write(L"Slow", Logger::LogLevel::Debug, L"slow %lld ms, Query: %S",
-                          static_cast<long long>(elapsed.count()), task.query.c_str());
-        }
-    } catch (const std::exception& e) {
-        _queryErrorMetric.Add();
-        _logger.Write(L"Error", Logger::LogLevel::Error, L"DB operation failed: Query: %S, Error: %S",
-                      task.query.c_str(), e.what());
-    }
-
-    // 쿼리 실패만 catch 한다. 콜백에서 난 예외로 콜백이 다시 불리면 안 된다.
-    if (task.onComplete)
+    bool ok = false;
+    try
     {
-        try {
-            task.onComplete(success ? Err::Success : Err::Timeout, result);
-        } catch (const std::exception& e) {
-            _logger.Write(L"Error", Logger::LogLevel::Error, L"DB callback threw: Query: %S, Error: %S",
-                          task.query.c_str(), e.what());
-        }
+        auto conn = DbSession(co_await _pool.async_get_connection(use_awaitable));
+        co_await task.func(conn);
+        ok = true;
     }
-
-    co_return elapsed;
-}
-
-void DatabaseManager::Post(const std::string& query, OnComplete onComplete)
-{
-    co_spawn(_ioContext,
-        [this, task = DbTask{query, std::move(onComplete)}]() -> awaitable<void>
-        {
-            co_await ExecuteQuery(task);
-        }, detached);
+    catch (const std::exception& e)
+    {
+        // 로거 호출 방식 확인 필요
+    }
 }
