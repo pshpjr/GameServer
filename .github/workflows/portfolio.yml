@@ -1,0 +1,76 @@
+name: portfolio
+
+# portfolio/ 원본을 marp-cli로 HTML과 PDF로 빌드한다.
+# 모든 브랜치에서 빌드하고, master일 때만 GitHub Pages에 배포한다.
+on:
+  push:
+    paths:
+      - "portfolio/**"
+      - ".github/workflows/portfolio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MARP_CLI_VERSION: "4.5.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # 러너에 한글 글꼴이 없어 PDF 글자가 깨진다. 테마는 "Noto Sans CJK KR"을 쓴다.
+      - name: 한글 글꼴 설치
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-list :lang=ko family | sort -u | head
+
+      - name: HTML·PDF 빌드
+        env:
+          MARP: npx --yes @marp-team/marp-cli@${{ env.MARP_CLI_VERSION }}
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p _site
+          $MARP portfolio/portfolio.md --theme-set portfolio/theme.css --html -o _site/index.html
+          $MARP portfolio/portfolio.md --theme-set portfolio/theme.css --html --pdf --allow-local-files -o _site/portfolio.pdf
+          if [ -d portfolio/assets ]; then cp -r portfolio/assets _site/assets; fi
+          ls -la _site
+
+      # 브랜치 빌드 결과도 내려받아 확인할 수 있게 남긴다.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: portfolio
+          path: _site
+
+      - if: github.ref == 'refs/heads/master'
+        uses: actions/configure-pages@v6
+
+      - if: github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
