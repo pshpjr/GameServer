@@ -12,6 +12,12 @@ git submodule update --init --recursive
 $env:VCPKG_ROOT = 'C:/vcpkg' # 실제 설치 경로로 변경
 ```
 
+## 포트폴리오
+- [포트폴리오 보기(HTML)](https://pshpjr.github.io/GameServer/)
+- [PDF 다운로드](https://pshpjr.github.io/GameServer/portfolio.pdf)
+
+`portfolio/`를 고쳐 master에 push하면 GitHub Actions가 두 결과물을 다시 만든다.
+
 ## 구현 영상
 [컨텐츠 설명 영상][content_youtube]
 
