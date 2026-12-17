@@ -1,0 +1,195 @@
+/* @theme portfolio */
+/*
+  캔버스 1920x1080, 여백 128px.
+  글자 크기는 다섯 단계만 쓴다: 96 / 64 / 40 / 28 / 24.
+  색: 어두운 바탕, 밝은 바탕 두 가지 톤, 강조색 하나(주목할 곳에만).
+*/
+:root {
+  --dark: #14181d;
+  --light: #f7f8f6;
+  --light2: #e9ece8;
+  --ink: #1a1d21;
+  --muted: #5c646c;
+  --line: #c9ced2;
+  --accent: #c2410c;
+  --accent-soft: #fdeee4;
+}
+
+section {
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  padding: 128px;
+  display: flex;
+  flex-direction: column;
+  background: var(--light);
+  color: var(--ink);
+  font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  font-size: 28px;
+  line-height: 1.4;
+  word-break: keep-all;
+  position: relative;
+}
+
+/* 쪽 번호: 아래 한 줄 */
+section::after {
+  content: attr(data-marpit-pagination);
+  position: absolute;
+  left: auto;
+  top: auto;
+  right: 128px;
+  bottom: 64px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  font-size: 24px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+p, h1, ul, ol, table { margin: 0; }
+
+/* 구역 이름: 제목 위 한 줄 */
+.eyebrow {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+/* 제목: 모든 본문 장에서 같은 자리 */
+h1 {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+}
+
+.lead {
+  font-size: 28px;
+  color: var(--muted);
+  margin-top: 24px;
+  max-width: 1200px;
+}
+
+.spacer { flex: 1; }
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- 표지 ---------- */
+section.cover {
+  background: var(--dark);
+  color: #eef1f3;
+}
+section.cover h1 {
+  font-size: 96px;
+  letter-spacing: -3px;
+  color: #ffffff;
+}
+section.cover .who {
+  font-size: 40px;
+  margin-top: 40px;
+  color: #c7cdd3;
+}
+section.cover .links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 40px;
+}
+section.cover .links .k {
+  display: block;
+  font-size: 24px;
+  color: #8f99a3;
+  margin-bottom: 8px;
+}
+section.cover .links .v { font-size: 28px; color: #ffffff; }
+
+/* ---------- 도표 ---------- */
+.dg { position: relative; width: 1664px; }
+.dg svg { position: absolute; left: 0; top: 0; }
+.dg .n {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+}
+.dg .n b { font-size: 28px; font-weight: 700; }
+.dg .n span { font-size: 24px; color: var(--muted); }
+.dg .n.out { border-color: var(--line); background: var(--light2); }
+.dg .n.key { border: 3px solid var(--accent); background: var(--accent-soft); }
+.dg .grp {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--light2);
+}
+.dg .lbl { position: absolute; font-size: 24px; color: var(--muted); white-space: nowrap; }
+.dg .lbl.t { font-size: 28px; font-weight: 700; color: var(--ink); }
+
+/* ---------- 표 ---------- */
+table { border-collapse: collapse; width: 100%; font-size: 28px; }
+th {
+  text-align: left;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 0 24px 14px 0;
+  border-bottom: 2px solid var(--ink);
+}
+td {
+  padding: 18px 24px 18px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+td.k { font-weight: 700; white-space: nowrap; }
+td.v { font-weight: 700; white-space: nowrap; }
+tr.hit td.k, tr.hit td.v { color: var(--accent); }
+
+/* ---------- 큰 숫자 ---------- */
+.stats-label { font-size: 24px; font-weight: 700; color: var(--muted); margin-bottom: 20px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.stat .num { font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: -3px; color: var(--accent); }
+.stat .num small { font-size: 40px; font-weight: 700; letter-spacing: 0; margin-left: 6px; }
+.stat .cap { font-size: 28px; margin-top: 12px; }
+
+/* ---------- 읽는 문서용 ---------- */
+.lead.wide { max-width: 1664px; }
+.dg .n.sm { border-width: 1px; }
+table.read { font-size: 24px; }
+table.read td { padding: 16px 32px 16px 0; line-height: 1.45; }
+.concl {
+  font-size: 28px;
+  line-height: 1.5;
+  border-top: 2px solid var(--ink);
+  padding-top: 24px;
+}
+.concl b { color: var(--accent); margin-right: 16px; }
+
+/* ---------- 본문 목록 (GitHub Pages 배포용 추가) ---------- */
+section > h1 + * { margin-top: 56px; }
+section > ul, section > p, section > table { margin-top: 32px; }
+section > h1 + ul, section > h1 + p, section > h1 + table { margin-top: 56px; }
+ul { padding-left: 1.2em; }
+li { margin-top: 12px; }
+li > ul { margin-top: 4px; }
+code {
+  font-family: "Consolas", "D2Coding", monospace;
+  font-size: 0.9em;
+  background: var(--light2);
+  padding: 0 6px;
+  border-radius: 4px;
+}
+a { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.4); }

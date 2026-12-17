@@ -47,3 +47,6 @@ __pycache__/
 /deploy/servers/secrets.env
 /deploy/servers/.stage/
 /deploy/servers/images/
+
+# 포트폴리오 로컬 빌드 산출물 (CI가 Pages에 배포한다)
+/_site/
