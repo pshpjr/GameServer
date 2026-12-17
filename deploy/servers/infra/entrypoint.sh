@@ -23,6 +23,7 @@ pids+=($!)
 /opt/prometheus/prometheus \
     --config.file=/config/prometheus.yml \
     --storage.tsdb.path=/data/prometheus \
+    --storage.tsdb.retention.time=100y \
     --web.listen-address=:9090 \
     --web.enable-otlp-receiver &
 pids+=($!)

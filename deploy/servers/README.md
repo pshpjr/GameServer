@@ -54,6 +54,8 @@ PowerShell 7(`pwsh`)에서 이 폴더 기준으로 실행한다. 실패하면 �
 | Prometheus | 9090 |
 | Grafana | 3001 (1.1의 3000은 다른 서비스가 쓴다) |
 
+Prometheus 보존 기간은 `--storage.tsdb.retention.time=100y`로 사실상 무기한이다(기본값 15일).
+
 ## 게임 서버·더미 이미지
 
 루트 `Dockerfile`의 실행 전용 단계(`local-gameserver`, `local-dummy`)를 그대로 쓴다. 실행 파일·필수 라이브러리·로케일만 들어 있다. 빌드는 `linux-Release` 프리셋(RelWithDebInfo), OTel ON, Tracy OFF.
