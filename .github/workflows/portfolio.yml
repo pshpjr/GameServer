@@ -1,6 +1,6 @@
 name: portfolio
 
-# portfolio/ 원본을 marp-cli로 HTML과 PDF로 빌드한다.
+# 검토한 HTML과 PDF가 있으면 그대로 배포하고, 없으면 Marp로 빌드한다.
 # 모든 브랜치에서 빌드하고, master일 때만 GitHub Pages에 배포한다.
 on:
   push:
@@ -25,18 +25,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: 검토한 포트폴리오 준비
+        if: hashFiles('portfolio/index.html') != ''
+        run: |
+          test -s portfolio/portfolio.pdf
+          mkdir -p _site
+          cp portfolio/index.html portfolio/portfolio.pdf _site/
+
       - uses: actions/setup-node@v7
+        if: hashFiles('portfolio/index.html') == ''
         with:
           node-version: 22
 
       # 러너에 한글 글꼴이 없어 PDF 글자가 깨진다. 테마는 "Noto Sans CJK KR"을 쓴다.
       - name: 한글 글꼴 설치
+        if: hashFiles('portfolio/index.html') == ''
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           fc-list :lang=ko family | sort -u | head
 
       - name: HTML·PDF 빌드
+        if: hashFiles('portfolio/index.html') == ''
         env:
           MARP: npx --yes @marp-team/marp-cli@${{ env.MARP_CLI_VERSION }}
         run: |
