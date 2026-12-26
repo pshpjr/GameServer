@@ -21,8 +21,10 @@ $env:VCPKG_ROOT = 'C:/vcpkg' # 실제 설치 경로로 변경
 ## 구현 영상
 [컨텐츠 설명 영상][content_youtube]
 
+<!--
 ## 설명 PPT 
 [프로젝트 설명 ppt][ppt_link]
+-->
 ### 연관 repo
 - [더미](https://github.com/pshpjr/Dummy)
 - [언리얼 클라](https://github.com/pshpjr/portfolioGameClient)
